@@ -32,7 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'password' => $password,
                 'data' => ['full_name' => $fullName],
             ]);
-            if (empty($data['user']['id'])) {
+            $user = $data['user'] ?? $data;
+            if (!is_array($user) || empty($user['id'])) {
                 throw new RuntimeException('Registration could not be completed. Please try again or contact an administrator.');
             }
             $message = 'Registration submitted. Confirm your email if prompted. An administrator must approve your account before you can sign in.';
