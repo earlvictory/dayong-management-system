@@ -37,6 +37,10 @@ create index if not exists deceased_date_idx on public.deceased (date_of_death);
 alter table public.profiles enable row level security;
 alter table public.deceased enable row level security;
 
+grant usage on schema public to service_role;
+grant select, update on public.profiles to service_role;
+grant select, insert, update, delete on public.deceased to service_role;
+
 -- Create a pending staff profile whenever a new Auth user registers.
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public

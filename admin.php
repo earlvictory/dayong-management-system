@@ -49,22 +49,42 @@ try {
 $pageTitle = 'Pending account approvals';
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="page-heading"><div><p class="eyebrow">ADMINISTRATION</p><h1>Pending account approvals</h1></div></section>
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h1>Pending account approvals</h1>
+    </div>
+</section>
 <?php if ($error): ?><div class="alert" role="alert"><?= h($error) ?></div><?php endif; ?>
 <?php if ($message): ?><p class="muted" role="status"><?= h($message) ?></p><?php endif; ?>
 <section class="panel">
-<?php if (!$pendingUsers): ?><p class="muted">No accounts are waiting for approval.</p><?php else: ?>
-<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Requested</th><th>Action</th></tr></thead><tbody>
-<?php foreach ($pendingUsers as $pendingUser): ?><tr>
-<td><?= h($pendingUser['full_name'] ?? '') ?></td>
-<td><?= h($pendingUser['email'] ?? '') ?></td>
-<td><?= h($pendingUser['created_at'] ?? '') ?></td>
-<td><form method="post">
-<input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
-<input type="hidden" name="user_id" value="<?= h($pendingUser['id'] ?? '') ?>">
-<button class="button" type="submit">Approve</button>
-</form></td></tr><?php endforeach; ?>
-</tbody></table></div>
-<?php endif; ?>
+    <?php if (!$pendingUsers): ?><p class="muted">No accounts are waiting for approval.</p><?php else: ?>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Requested</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($pendingUsers as $pendingUser): ?><tr>
+                            <td><?= h($pendingUser['full_name'] ?? '') ?></td>
+                            <td><?= h($pendingUser['email'] ?? '') ?></td>
+                            <td><?= h($pendingUser['created_at'] ?? '') ?></td>
+                            <td>
+                                <form method="post">
+                                    <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
+                                    <input type="hidden" name="user_id" value="<?= h($pendingUser['id'] ?? '') ?>">
+                                    <button class="button" type="submit">Approve</button>
+                                </form>
+                            </td>
+                        </tr><?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
 </section>
 <?php require __DIR__ . '/includes/footer.php'; ?>

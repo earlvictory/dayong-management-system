@@ -24,6 +24,9 @@ function supabase_request(string $method, string $path, ?array $payload = null, 
     if (SUPABASE_URL === '' || SUPABASE_SERVICE_ROLE_KEY === '') {
         throw new RuntimeException('Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the server.');
     }
+    if (str_starts_with(SUPABASE_SERVICE_ROLE_KEY, 'sb_publishable_')) {
+        throw new RuntimeException('SUPABASE_SERVICE_ROLE_KEY is a publishable key. Configure a server-side Supabase secret/service-role key; publishable keys cannot access this table.');
+    }
 
     $baseUrl = preg_replace('#/rest/v1/?$#', '', SUPABASE_URL) ?? SUPABASE_URL;
     $url = rtrim($baseUrl, '/') . '/rest/v1/' . ltrim($path, '/');

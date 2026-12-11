@@ -44,20 +44,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Request registration | Death Management System</title><link rel="stylesheet" href="<?= h(app_url('assets/css/style.css')) ?>"></head>
-<body class="auth-page"><main class="auth-card">
-<div class="brand-mark">DMS</div><h1>Request registration</h1><p class="muted">Create an account for administrator approval</p>
-<?php if ($error): ?><div class="alert" role="alert"><?= h($error) ?></div><?php endif; ?>
-<?php if ($message): ?><p class="muted" role="status"><?= h($message) ?></p><?php else: ?>
-<form method="post">
-<input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
-<label for="full_name">Full name</label><input id="full_name" type="text" name="full_name" maxlength="120" autocomplete="name" value="<?= h($fullName ?? '') ?>">
-<label for="email">Email address</label><input id="email" type="email" name="email" required autocomplete="email" value="<?= h($email) ?>">
-<label for="password">Password</label><input id="password" type="password" name="password" required minlength="8" autocomplete="new-password">
-<label for="password_confirmation">Confirm password</label><input id="password_confirmation" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password">
-<button class="button full" type="submit">Request account</button>
-</form>
-<?php endif; ?>
-<p class="small muted">Already have an account? <a href="<?= h(app_url('signin.php')) ?>">Sign in</a>.</p>
-</main></body></html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Request registration | Dayong Management System</title>
+    <link rel="stylesheet" href="<?= h(app_url('assets/css/style.css')) ?>">
+</head>
+
+<body class="auth-page">
+    <main class="auth-card">
+        <div class="brand-mark">DMS</div>
+        <h1>Request registration</h1>
+        <p class="muted">Create an account for administrator approval</p>
+        <?php if ($error): ?><div class="alert" role="alert"><?= h($error) ?></div><?php endif; ?>
+        <?php if ($message): ?><p class="muted" role="status"><?= h($message) ?></p><?php else: ?>
+            <form method="post">
+                <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
+                <label for="full_name">Full name</label><input id="full_name" type="text" name="full_name" maxlength="120" autocomplete="name" value="<?= h($fullName ?? '') ?>">
+                <label for="email">Email address</label><input id="email" type="email" name="email" required autocomplete="email" value="<?= h($email) ?>">
+                <label for="password">Password</label><input id="password" type="password" name="password" required minlength="8" autocomplete="new-password">
+                <label for="password_confirmation">Confirm password</label><input id="password_confirmation" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password">
+                <button class="button full" type="submit">Request account</button>
+            </form>
+        <?php endif; ?>
+        <p class="small muted">Already have an account? <a href="<?= h(app_url('signin.php')) ?>">Sign in</a>.</p>
+    </main>
+</body>
+
+</html>

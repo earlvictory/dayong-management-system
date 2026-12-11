@@ -45,33 +45,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign in | Death Management System</title><link rel="stylesheet" href="<?= h(app_url('assets/css/style.css')) ?>"></head>
-<body class="auth-page"><main class="auth-shell">
-<section class="auth-showcase" aria-label="Death Management System overview">
-  <div class="brand-mark">DMS</div>
-  <div>
-    <p class="eyebrow">Secure records portal</p>
-    <h1>Death Management System</h1>
-    <p>Manage sensitive records, approvals, and reporting from one focused workspace.</p>
-  </div>
-</section>
-<section class="auth-card">
-<div class="auth-card-heading">
-  <div class="brand-mark brand-mark-mobile">DMS</div>
-  <h2>Welcome back</h2>
-  <p class="muted">Sign in to continue to your account</p>
-</div>
-<?php if ($error): ?><div class="alert" role="alert"><?= h($error) ?></div><?php endif; ?>
-<form method="post">
-<input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
-<label for="email">Email address</label><input id="email" type="email" name="email" required autocomplete="username" value="<?= h($email) ?>" autofocus>
-<label for="password">Password</label>
-<div class="password-field">
-  <input id="password" type="password" name="password" required autocomplete="current-password">
-  <button class="password-toggle" type="button" data-password-toggle="password" aria-label="Show password" aria-pressed="false">Show</button>
-</div>
-<button class="button full" type="submit">Sign in</button>
-</form><p class="auth-footer small muted">Need an account? <a href="<?= h(app_url('signup.php')) ?>">Request registration</a></p>
-</section>
-</main><script src="<?= h(app_url('assets/js/app.js')) ?>" defer></script></body></html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Sign in | Death Management System</title>
+    <link rel="stylesheet" href="<?= h(app_url('assets/css/style.css')) ?>">
+</head>
+
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-showcase" aria-label="Death Management System overview">
+            <div class="brand-mark">DMS</div>
+            <div>
+                <p class="eyebrow">Secure records portal</p>
+                <h1>Dayong Management System</h1>
+                <p>Manage sensitive records, approvals, and reporting from one focused workspace.</p>
+            </div>
+        </section>
+        <section class="auth-card">
+            <div class="auth-card-heading">
+                <div class="brand-mark brand-mark-mobile">DMS</div>
+                <h2>Welcome back</h2>
+                <p class="muted">Sign in to continue to your account</p>
+            </div>
+            <?php if ($error): ?><div class="alert" role="alert"><?= h($error) ?></div><?php endif; ?>
+            <form method="post">
+                <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
+                <label for="email">Email address</label><input id="email" type="email" name="email" required autocomplete="username" value="<?= h($email) ?>" autofocus>
+                <label for="password">Password</label>
+                <div class="password-field">
+                    <input id="password" type="password" name="password" required autocomplete="current-password">
+                    <button class="password-toggle" type="button" data-password-toggle="password" aria-label="Show password" aria-pressed="false">Show</button>
+                </div>
+                <button class="button full" type="submit">Sign in</button>
+            </form>
+            <p class="auth-footer small muted">Need an account? <a href="<?= h(app_url('signup.php')) ?>">Request registration</a></p>
+        </section>
+    </main>
+    <script src="<?= h(app_url('assets/js/app.js')) ?>" defer></script>
+</body>
+
+</html>

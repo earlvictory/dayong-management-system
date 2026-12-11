@@ -10,10 +10,12 @@ It does not require XAMPP. Use PHP's built-in development server.
 
 ## Setup
 1. In Supabase, open **SQL Editor**, paste `database/schema.sql`, and run it.
+   If your existing project shows `column profiles.approved does not exist`, run `database/migrations/add_profiles_approved.sql` in the SQL Editor to bring its profile table up to date.
 2. In Supabase, open **Project Settings → API**.
-3. Copy the Project URL, the publishable (anon) key, and the `service_role` key.
+3. Copy the Project URL, the publishable (anon) key, and the server-side secret/service-role key from **Project Settings → API**.
 4. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` as environment variables in the PHP server process.
    - Keep the service-role key on the PHP server only. Never put it in JavaScript, HTML, GitHub, or a public repository.
+   - `SUPABASE_SERVICE_ROLE_KEY` must be the server-side secret/service-role key, not the publishable (anon) key. The server-side key bypasses Row Level Security and must remain private.
    - Authentication uses the publishable key when configured, or the service-role key as a server-side fallback for older deployments. Database access uses the service-role key.
    - PowerShell example:
      ```powershell
