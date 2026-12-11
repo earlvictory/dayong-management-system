@@ -50,13 +50,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Sign in | Death Management System</title>
+    <title>Sign in | Dayong Management System</title>
     <link rel="stylesheet" href="<?= h(app_url('assets/css/style.css')) ?>">
 </head>
 
 <body class="auth-page">
     <main class="auth-shell">
-        <section class="auth-showcase" aria-label="Death Management System overview">
+        <section class="auth-showcase" aria-label="Dayong Management System overview">
             <div class="brand-mark">DMS</div>
             <div>
                 <p class="eyebrow">Secure records portal</p>
