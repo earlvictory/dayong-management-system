@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: death-management-system
+    name: dayong-management-system
     runtime: docker
     plan: free
     autoDeploy: true
