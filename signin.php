@@ -9,33 +9,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Enter a valid email and password.';
     } else {
         try {
-            if (SUPABASE_URL === '' || SUPABASE_SERVICE_ROLE_KEY === '') {
-                throw new RuntimeException('Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY server environment variables.');
-            }
-            $baseUrl = preg_replace('#/rest/v1/?$#', '', SUPABASE_URL) ?? SUPABASE_URL;
-            $ch = curl_init(rtrim($baseUrl, '/') . '/auth/v1/token?grant_type=password');
-            curl_setopt_array($ch, [
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_POST => true,
-                CURLOPT_HTTPHEADER => [
-                    'apikey: ' . SUPABASE_SERVICE_ROLE_KEY,
-                    'Content-Type: application/json',
-                ],
-                CURLOPT_POSTFIELDS => json_encode(['email' => $email, 'password' => $password]),
-                CURLOPT_TIMEOUT => 20,
+            $data = supabase_auth_request('token?grant_type=password', [
+                'email' => $email,
+                'password' => $password,
             ]);
-            $body = curl_exec($ch);
-            $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
-            $data = json_decode((string)$body, true);
-            if ($status >= 200 && $status < 300 && !empty($data['access_token'])) {
-                session_regenerate_id(true);
-                $_SESSION['access_token'] = $data['access_token'];
-                $_SESSION['user'] = $data['user'];
-                header('Location: ' . app_url('dashboard.php'));
-                exit;
+            if (!empty($data['access_token']) && !empty($data['user']['id'])) {
+                $profile = supabase_user_profile((string)$data['user']['id']);
+                if ($profile === null) {
+                    throw new RuntimeException('Your account profile is missing. Contact an administrator.');
+                }
+                if (empty($profile['approved'])) {
+                    $error = 'Your account is awaiting administrator approval.';
+                } else {
+                    session_regenerate_id(true);
+                    $data['user']['role'] = $profile['role'];
+                    $data['user']['approved'] = true;
+                    $_SESSION['access_token'] = $data['access_token'];
+                    $_SESSION['user'] = $data['user'];
+                    header('Location: ' . app_url('dashboard.php'));
+                    exit;
+                }
             }
-            $error = $data['msg'] ?? $data['message'] ?? 'Login failed. Check your credentials and Supabase configuration.';
+            if ($error === '') {
+                $error = 'Login failed. Check your credentials and Supabase configuration.';
+            }
         } catch (Throwable $e) {
             $error = $e->getMessage();
         }
@@ -53,5 +50,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label>Email address</label><input type="email" name="email" required autocomplete="username">
 <label>Password</label><input type="password" name="password" required autocomplete="current-password">
 <button class="button full" type="submit">Sign in</button>
-</form><p class="small muted">User accounts are managed in Supabase Authentication.</p>
+</form><p class="small muted">Need an account? <a href="<?= h(app_url('signup.php')) ?>">Request registration</a>.</p>
 </main></body></html>

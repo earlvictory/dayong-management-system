@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 // Load credentials from server environment variables. Never commit a service-role key.
 define('SUPABASE_URL', rtrim((string)(getenv('SUPABASE_URL') ?: ''), '/'));
+define('SUPABASE_ANON_KEY', (string)(getenv('SUPABASE_ANON_KEY') ?: ''));
 define('SUPABASE_SERVICE_ROLE_KEY', (string)(getenv('SUPABASE_SERVICE_ROLE_KEY') ?: ''));
 
 const APP_NAME = 'Death Management System';
@@ -62,6 +63,53 @@ function supabase_request(string $method, string $path, ?array $payload = null, 
         throw new RuntimeException('Supabase error (' . $status . '): ' . $message);
     }
     return is_array($decoded) ? $decoded : [];
+}
+
+function supabase_auth_request(string $path, array $payload): array
+{
+    if (SUPABASE_URL === '' || SUPABASE_ANON_KEY === '') {
+        throw new RuntimeException('Configure SUPABASE_URL and SUPABASE_ANON_KEY on the server.');
+    }
+
+    $baseUrl = preg_replace('#/rest/v1/?$#', '', SUPABASE_URL) ?? SUPABASE_URL;
+    $ch = curl_init(rtrim($baseUrl, '/') . '/auth/v1/' . ltrim($path, '/'));
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => [
+            'apikey: ' . SUPABASE_ANON_KEY,
+            'Content-Type: application/json',
+        ],
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_THROW_ON_ERROR),
+        CURLOPT_TIMEOUT => 20,
+    ]);
+
+    $body = curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $error = curl_error($ch);
+    curl_close($ch);
+    if ($body === false) {
+        throw new RuntimeException('Supabase authentication request failed: ' . $error);
+    }
+
+    $data = json_decode($body, true);
+    if (!is_array($data)) {
+        $data = [];
+    }
+    if ($status < 200 || $status >= 300) {
+        $message = $data['msg'] ?? $data['message'] ?? $data['error_description'] ?? $data['error'] ?? 'Supabase authentication request failed.';
+        throw new RuntimeException((string)$message);
+    }
+    return $data;
+}
+
+function supabase_user_profile(string $userId): ?array
+{
+    $rows = supabase_request(
+        'GET',
+        'profiles?select=id,email,role,approved&id=eq.' . rawurlencode($userId) . '&limit=1'
+    );
+    return isset($rows[0]) && is_array($rows[0]) ? $rows[0] : null;
 }
 
 function require_login(): void

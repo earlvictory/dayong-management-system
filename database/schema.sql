@@ -6,8 +6,12 @@ create table if not exists public.profiles (
   email text unique not null,
   full_name text,
   role text not null default 'staff' check (role in ('admin','staff')),
+  approved boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+alter table public.profiles
+  add column if not exists approved boolean not null default true;
 
 create table if not exists public.deceased (
   id uuid primary key default gen_random_uuid(),
@@ -33,13 +37,13 @@ create index if not exists deceased_date_idx on public.deceased (date_of_death);
 alter table public.profiles enable row level security;
 alter table public.deceased enable row level security;
 
--- Optional profile bootstrap trigger: creates a staff profile for new Auth users.
+-- Create a pending staff profile whenever a new Auth user registers.
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public
 as $$
 begin
-  insert into public.profiles (id, email, full_name, role)
-  values (new.id, new.email, coalesce(new.raw_user_meta_data->>'full_name',''), 'staff')
+  insert into public.profiles (id, email, full_name, role, approved)
+  values (new.id, new.email, coalesce(new.raw_user_meta_data->>'full_name',''), 'staff', false)
   on conflict (id) do nothing;
   return new;
 end;
@@ -50,5 +54,5 @@ create trigger on_auth_user_created
 after insert on auth.users
 for each row execute procedure public.handle_new_user();
 
--- To promote your first account to admin, run this after creating the Auth user:
--- update public.profiles set role = 'admin' where email = 'YOUR_ADMIN_EMAIL';
+-- Promote and approve your first account after creating it in Supabase Auth:
+-- update public.profiles set role = 'admin', approved = true where email = 'YOUR_ADMIN_EMAIL';
