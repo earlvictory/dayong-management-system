@@ -1,1 +1,1 @@
-</main><footer class="footer">Death Management System · Authorized access only</footer></body></html>
+</main><footer class="footer">Dayong Management System · Authorized access only</footer></body></html>
