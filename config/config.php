@@ -67,8 +67,16 @@ function supabase_request(string $method, string $path, ?array $payload = null, 
 
 function supabase_auth_request(string $path, array $payload): array
 {
-    if (SUPABASE_URL === '' || SUPABASE_ANON_KEY === '') {
-        throw new RuntimeException('Configure SUPABASE_URL and SUPABASE_ANON_KEY on the server.');
+    $apiKey = SUPABASE_ANON_KEY !== '' ? SUPABASE_ANON_KEY : SUPABASE_SERVICE_ROLE_KEY;
+    if (SUPABASE_URL === '' || $apiKey === '') {
+        $missing = [];
+        if (SUPABASE_URL === '') {
+            $missing[] = 'SUPABASE_URL';
+        }
+        if ($apiKey === '') {
+            $missing[] = 'SUPABASE_ANON_KEY or SUPABASE_SERVICE_ROLE_KEY';
+        }
+        throw new RuntimeException('Configure ' . implode(' and ', $missing) . ' on the server.');
     }
 
     $baseUrl = preg_replace('#/rest/v1/?$#', '', SUPABASE_URL) ?? SUPABASE_URL;
@@ -77,7 +85,7 @@ function supabase_auth_request(string $path, array $payload): array
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
         CURLOPT_HTTPHEADER => [
-            'apikey: ' . SUPABASE_ANON_KEY,
+            'apikey: ' . $apiKey,
             'Content-Type: application/json',
         ],
         CURLOPT_POSTFIELDS => json_encode($payload, JSON_THROW_ON_ERROR),

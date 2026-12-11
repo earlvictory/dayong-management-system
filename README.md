@@ -14,7 +14,7 @@ It does not require XAMPP. Use PHP's built-in development server.
 3. Copy the Project URL, the publishable (anon) key, and the `service_role` key.
 4. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` as environment variables in the PHP server process.
    - Keep the service-role key on the PHP server only. Never put it in JavaScript, HTML, GitHub, or a public repository.
-   - Authentication uses the publishable key; database access uses the service-role key.
+   - Authentication uses the publishable key when configured, or the service-role key as a server-side fallback for older deployments. Database access uses the service-role key.
    - PowerShell example:
      ```powershell
      $env:SUPABASE_URL='https://your-project.supabase.co'
