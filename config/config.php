@@ -67,7 +67,7 @@ function supabase_request(string $method, string $path, ?array $payload = null, 
 function require_login(): void
 {
     if (empty($_SESSION['access_token']) || empty($_SESSION['user'])) {
-        header('Location: ' . app_url('login.php'));
+        header('Location: ' . app_url('signin.php'));
         exit;
     }
 }
